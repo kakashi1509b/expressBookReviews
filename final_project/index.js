@@ -11,7 +11,19 @@ app.use(express.json());
 app.use("/customer",session({secret:"fingerprint_customer",resave: true, saveUninitialized: true}))
 
 app.use("/customer/auth/*", function auth(req,res,next){
-//Write the authenication mechanism here
+    if(req.session && req.session.authorization){
+        const token = req._construct.split("/").pop();
+        jwt.verify(token, "fingerprint_customer", (err, decoded) => {
+            if(err){
+                res.status(403).send("Invalid Token");
+            }else{
+                req.user = decoded;
+                next();
+            }
+        });
+    }else{
+        res.status(403).send("Unauthorized");  
+    }
 });
  
 const PORT =5000;
